@@ -79,6 +79,72 @@ export async function extractTextFromPdfBuffer(buffer: Buffer): Promise<string> 
   return data.text || "";
 }
 
+export function extractCargosFromEdital(rawText: string): string[] {
+  const lines = rawText
+    .replace(/\r/g, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 4 && l.length < 130);
+
+  const cargos = new Set<string>();
+  const cargoRegex =
+    /^(?:CARGO(?:\s+\d+)?\s*[:\-–]\s*|ESPECIALIDADE\s*[:\-–]\s*)?((?:ANALISTA|T[ÉE]CNICO|AUDITOR|AGENTE|DELEGADO|ESCRIV[ÃA]O|INVESTIGADOR|SOLDADO|OFICIAL|PROCURADOR|DEFENSOR|PROMOTOR|JUIZ|AUXILIAR|ASSISTENTE|CONTADOR|ADVOGADO|ENGENHEIRO|ESPECIALISTA)[^\n;]{3,100})/i;
+
+  for (const line of lines) {
+    const m = line.match(cargoRegex);
+    if (m && m[1]) {
+      const cleaned = m[1].replace(/\s+/g, " ").replace(/[:.\-]+$/, "").trim();
+      if (
+        cleaned.length >= 8 &&
+        !/edital|concurso|inscric|prova|objetiva|discursiva|candidato/i.test(cleaned)
+      ) {
+        cargos.add(cleaned);
+      }
+    }
+    if (cargos.size >= 20) break;
+  }
+
+  return Array.from(cargos);
+}
+
+function locateSyllabusSection(normalized: string, targetCargo?: string): string {
+  // 1. Find where "CONTEÚDO PROGRAMÁTICO" actually starts (use last major occurrence to skip index/preamble)
+  const syllabusMatches = [
+    ...normalized.matchAll(/conte[úu]do\s+program[áa]tico/gi),
+  ];
+  let syllabusStart = 0;
+  if (syllabusMatches.length > 0) {
+    // Usually the last or second-to-last occurrence is the actual Anexo de Conteúdo Programático
+    const lastMatch = syllabusMatches[syllabusMatches.length - 1];
+    syllabusStart = lastMatch.index ?? 0;
+  } else {
+    const basicIdx = normalized.search(/conhecimentos\s+b[áa]sicos/i);
+    if (basicIdx !== -1) syllabusStart = basicIdx;
+  }
+
+  const afterSyllabus = normalized.slice(syllabusStart);
+
+  // 2. If targetCargo is specified, narrow down inside the syllabus section
+  if (targetCargo && targetCargo.trim().length > 2) {
+    const cargoClean = targetCargo.trim().toLowerCase();
+    // Try full cargo match first, then specialty/last part after ":" or "-"
+    const parts = cargoClean.split(/[:\-–]/).map((p) => p.trim()).filter((p) => p.length > 3);
+    const searchCandidates = [cargoClean, ...parts.reverse()];
+
+    for (const candidate of searchCandidates) {
+      const idx = afterSyllabus.toLowerCase().indexOf(candidate);
+      if (idx !== -1) {
+        return afterSyllabus.slice(
+          Math.max(0, idx - 300),
+          Math.min(afterSyllabus.length, idx + 18000)
+        );
+      }
+    }
+  }
+
+  return afterSyllabus.slice(0, 22000);
+}
+
 export function parseEditalText(
   rawText: string,
   targetCargo?: string
@@ -86,23 +152,12 @@ export function parseEditalText(
   bancaDetected: string;
   excerpt: string;
   subjects: ExtractedSubject[];
+  detectedCargos: string[];
 } {
   const normalized = rawText.replace(/\r/g, "\n");
   const bancaDetected = detectBancaFromText(normalized);
-
-  // Focus around cargo if found in text
-  let relevantSection = normalized;
-  if (targetCargo && targetCargo.trim().length > 2) {
-    const idx = normalized
-      .toLowerCase()
-      .indexOf(targetCargo.trim().toLowerCase());
-    if (idx !== -1) {
-      relevantSection = normalized.slice(
-        Math.max(0, idx - 500),
-        Math.min(normalized.length, idx + 25000)
-      );
-    }
-  }
+  const detectedCargos = extractCargosFromEdital(normalized);
+  const relevantSection = locateSyllabusSection(normalized, targetCargo);
 
   const foundSubjects: ExtractedSubject[] = [];
   const lines = relevantSection
@@ -111,16 +166,26 @@ export function parseEditalText(
     .filter((l) => l.length > 2);
 
   for (const pattern of KNOWN_SUBJECTS_PATTERNS) {
-    const matchIndex = lines.findIndex((line) => pattern.keywords.test(line));
+    // Only match lines that look like a subject heading (short line <= 95 chars, not a long legal clause)
+    const matchIndex = lines.findIndex((line) => {
+      if (line.length > 95) return false;
+      // Ignore lines with dates/laws/articles that aren't headings
+      if (/lei\s+n[º°]|art\.\s*\d+|data\s+de\s+entrada|t[ée]rmino\s+das\s+inscri/i.test(line)) {
+        return false;
+      }
+      return pattern.keywords.test(line);
+    });
+
     if (matchIndex !== -1) {
-      // Collect up to 5 lines following the subject header as programmatic topics
       const topicLines: string[] = [];
       for (let i = matchIndex + 1; i < Math.min(lines.length, matchIndex + 8); i++) {
         const candidate = lines[i];
         if (candidate.length > 12 && candidate.length < 220) {
-          // Stop if we hit another subject header
           const hitsAnother = KNOWN_SUBJECTS_PATTERNS.some(
-            (other) => other.name !== pattern.name && other.keywords.test(candidate)
+            (other) =>
+              other.name !== pattern.name &&
+              candidate.length <= 95 &&
+              other.keywords.test(candidate)
           );
           if (hitsAnother) break;
           topicLines.push(candidate.replace(/^[\d.\-•]+\s*/, "").slice(0, 120));
@@ -165,6 +230,7 @@ export function parseEditalText(
     bancaDetected,
     excerpt: relevantSection.slice(0, 600),
     subjects: foundSubjects,
+    detectedCargos,
   };
 }
 

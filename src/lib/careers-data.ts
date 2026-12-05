@@ -760,7 +760,434 @@ export const CAREER_SEEDS: CareerSeed[] = [
       },
     ],
   },
+  {
+    slug: "carreira-bancaria",
+    name: "Carreira Bancária (BB / Caixa / BNB / BNDES)",
+    category: "Bancária & Financeira",
+    description:
+      "Ciclo baseado nos últimos editais do Banco do Brasil, Caixa Econômica Federal e BNDES.",
+    referenceBancas: ["Cesgranrio", "FGV", "Cebraspe"],
+    lastEditalSummary: "Banco do Brasil 2023 • Caixa 2024 (Cesgranrio) • BNDES 2024",
+    subjects: [
+      {
+        name: "Conhecimentos Bancários",
+        weight: 2.5,
+        estimatedHours: 60,
+        priority: 1,
+        topics: [
+          "Sistema Financeiro Nacional (SFN) e CMN",
+          "Produtos, Serviços Bancários e Mercado de Capitais",
+          "PIX, Open Finance, Lavagem de Dinheiro e Compliance",
+        ],
+      },
+      {
+        name: "Vendas e Negociação",
+        weight: 2.5,
+        estimatedHours: 50,
+        priority: 1,
+        topics: [
+          "Técnicas de Vendas, Atendimento e Experiência do Cliente",
+          "Código de Defesa do Consumidor e Ouvidoria",
+        ],
+      },
+      {
+        name: "Matemática Financeira",
+        weight: 2.0,
+        estimatedHours: 45,
+        priority: 1,
+        topics: [
+          "Juros Simples e Compostos",
+          "Sistemas de Amortização (SAC e Price)",
+          "Taxas Nominais, Efetivas e Equivalentes",
+        ],
+      },
+      {
+        name: "Língua Portuguesa",
+        weight: 2.0,
+        estimatedHours: 45,
+        priority: 1,
+        topics: [
+          "Compreensão e Interpretação Textual",
+          "Gramática Normativa e Redação",
+        ],
+      },
+      {
+        name: "Informática e Tecnologia",
+        weight: 2.0,
+        estimatedHours: 45,
+        priority: 2,
+        topics: [
+          "Segurança da Informação, Phishing e Cloud",
+          "Excel, Banco de Dados e Análise de Dados",
+        ],
+      },
+      {
+        name: "Língua Inglesa e Atualidades do Mercado Financeiro",
+        weight: 1.0,
+        estimatedHours: 30,
+        priority: 3,
+        topics: [
+          "Leitura e Interpretação em Inglês",
+          "Fintechs, Criptoativos e ESG",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "inss-previdenciaria",
+    name: "INSS (Técnico e Analista do Seguro Social)",
+    category: "Seguridade & Administrativa",
+    description:
+      "Ciclo focado nos últimos editais do INSS, com altíssimo peso em Direito Previdenciário.",
+    referenceBancas: ["Cebraspe", "FGV"],
+    lastEditalSummary: "INSS 2022 (Cebraspe) • Previsão 2025/2026",
+    subjects: [
+      {
+        name: "Direito Previdenciário",
+        weight: 3.0,
+        estimatedHours: 85,
+        priority: 1,
+        topics: [
+          "Seguridade Social na Constituição (Art. 194-204)",
+          "Segurados, Dependentes, Filiação e Inscrição",
+          "Benefícios do RGPS (Aposentadorias, Auxílios, Pensões)",
+          "Custeio, Salário de Contribuição e Decadência/Prescrição",
+        ],
+      },
+      {
+        name: "Língua Portuguesa",
+        weight: 2.0,
+        estimatedHours: 45,
+        priority: 1,
+        topics: [
+          "Interpretação de Textos e Reescrita",
+          "Sintaxe e Redação Oficial",
+        ],
+      },
+      {
+        name: "Direito Constitucional e Administrativo",
+        weight: 1.5,
+        estimatedHours: 40,
+        priority: 2,
+        topics: [
+          "Direitos Fundamentais e Administração Pública",
+          "Regime Jurídico Único (Lei 8.112/90) e Ética",
+        ],
+      },
+      {
+        name: "Raciocínio Lógico e Informática",
+        weight: 1.0,
+        estimatedHours: 30,
+        priority: 3,
+        topics: [
+          "Lógica Proposicional e Porcentagem",
+          "Sistemas Operacionais e Segurança Digital",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "carreiras-juridicas",
+    name: "Carreiras Jurídicas (Magistratura / MP / Defensoria / AGU)",
+    category: "Tribunais & Jurídica",
+    description:
+      "Ciclo jurídico de alta complexidade para Juiz, Promotor, Defensor Público e Procurador.",
+    referenceBancas: ["FGV", "Cebraspe", "Vunesp", "FCC"],
+    lastEditalSummary: "ENAM 2024/2025 (FGV) • MP/DP Estaduais • AGU",
+    subjects: [
+      {
+        name: "Direito Constitucional",
+        weight: 2.5,
+        estimatedHours: 70,
+        priority: 1,
+        topics: [
+          "Teoria da Constituição, Controle e Jurisdição Constitucional",
+          "Direitos Fundamentais e Repartição de Competências",
+        ],
+      },
+      {
+        name: "Direito Civil e Processual Civil",
+        weight: 2.5,
+        estimatedHours: 75,
+        priority: 1,
+        topics: [
+          "Obrigações, Contratos, Reais e Família",
+          "CPC: Tutelas, Recursos, Precedentes e Execução",
+        ],
+      },
+      {
+        name: "Direito Penal e Processual Penal",
+        weight: 2.0,
+        estimatedHours: 65,
+        priority: 1,
+        topics: [
+          "Teoria do Delito, Penas e Jurisprudência STF/STJ",
+          "Provas, Prisões, Nulidades e Recursos Criminais",
+        ],
+      },
+      {
+        name: "Direito Administrativo e Tributário",
+        weight: 2.0,
+        estimatedHours: 60,
+        priority: 2,
+        topics: [
+          "Licitações, Improbidade e Controle Judicial",
+          "Crédito Tributário, Imunidades e Execução Fiscal",
+        ],
+      },
+      {
+        name: "Direitos Difusos, Coletivos e Humanos",
+        weight: 1.5,
+        estimatedHours: 40,
+        priority: 2,
+        topics: [
+          "Ação Civil Pública, CDC, Ambiental e ECA",
+          "Sistemas Internacionais de Proteção",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "enem",
+    name: "ENEM (Exame Nacional do Ensino Médio)",
+    category: "Vestibulares & ENEM",
+    description:
+      "Ciclo completo alinhado à Matriz de Referência do ENEM (INEP) com foco em TRI e Redação Nota 1000.",
+    referenceBancas: ["INEP"],
+    lastEditalSummary: "ENEM 2024 / 2025 (INEP)",
+    subjects: [
+      {
+        name: "Matemática e suas Tecnologias",
+        weight: 2.5,
+        estimatedHours: 75,
+        priority: 1,
+        topics: [
+          "Razão, Proporção, Porcentagem e Regra de Três",
+          "Funções (1º, 2º Grau, Exponencial e Logarítmica)",
+          "Geometria Plana, Espacial e Estatística/Probabilidade",
+        ],
+      },
+      {
+        name: "Redação (Dissertativo-Argumentativa)",
+        weight: 2.5,
+        estimatedHours: 50,
+        priority: 1,
+        topics: [
+          "Competências 1 a 5 da Matriz INEP",
+          "Repertório Sociocultural e Proposta de Intervenção",
+        ],
+      },
+      {
+        name: "Ciências da Natureza (Física, Química e Biologia)",
+        weight: 2.5,
+        estimatedHours: 80,
+        priority: 1,
+        topics: [
+          "Biologia: Ecologia, Genética, Citologia e Fisiologia",
+          "Química: Estequiometria, Orgânica, Eletroquímica e Soluções",
+          "Física: Mecânica, Termodinâmica, Óptica e Eletricidade",
+        ],
+      },
+      {
+        name: "Linguagens, Códigos e suas Tecnologias",
+        weight: 2.0,
+        estimatedHours: 55,
+        priority: 2,
+        topics: [
+          "Interpretação Textual, Gêneros e Funções da Linguagem",
+          "Literatura Brasileira, Artes e Língua Estrangeira",
+        ],
+      },
+      {
+        name: "Ciências Humanas (História, Geografia, Filosofia e Sociologia)",
+        weight: 2.0,
+        estimatedHours: 55,
+        priority: 2,
+        topics: [
+          "História do Brasil e Geral Contemporânea",
+          "Geopolítica, Meio Ambiente e Questões Agrárias/Urbanas",
+          "Filosofia Política, Ética e Sociologia",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "exame-oab",
+    name: "Exame de Ordem (OAB — 1ª e 2ª Fase)",
+    category: "Exames de Suficiência & Classe",
+    description:
+      "Ciclo estratégico focado nas disciplinas de maior incidência na prova objetiva da OAB (FGV).",
+    referenceBancas: ["FGV"],
+    lastEditalSummary: "Exames OAB XL a XLIII (FGV)",
+    subjects: [
+      {
+        name: "Ética Profissional e Estatuto da OAB",
+        weight: 3.0,
+        estimatedHours: 40,
+        priority: 1,
+        topics: [
+          "Direitos e Prerrogativas dos Advogados",
+          "Honorários, Incompatibilidades e Infrações Disciplinares",
+        ],
+      },
+      {
+        name: "Direito Constitucional e Administrativo",
+        weight: 2.5,
+        estimatedHours: 55,
+        priority: 1,
+        topics: [
+          "Controle de Constitucionalidade e Direitos Fundamentais",
+          "Atos Administrativos, Licitações e Improbidade",
+        ],
+      },
+      {
+        name: "Direito Civil e Processual Civil",
+        weight: 2.5,
+        estimatedHours: 65,
+        priority: 1,
+        topics: [
+          "Obrigações, Contratos, Família e Sucessões",
+          "Procedimento Comum, Recursos e Execução no CPC",
+        ],
+      },
+      {
+        name: "Direito Penal e Processual Penal",
+        weight: 2.0,
+        estimatedHours: 55,
+        priority: 1,
+        topics: [
+          "Teoria do Crime, Penas e Crimes em Espécie",
+          "Inquérito, Prisões, Nulidades e Recursos",
+        ],
+      },
+      {
+        name: "Direito do Trabalho e Processo do Trabalho",
+        weight: 2.0,
+        estimatedHours: 50,
+        priority: 2,
+        topics: [
+          "Contrato de Trabalho, Verbas Rescisórias e Reforma Trabalhista",
+          "Audiência, Ritos e Recursos Trabalhistas",
+        ],
+      },
+      {
+        name: "Direito Tributário e Empresarial",
+        weight: 1.5,
+        estimatedHours: 40,
+        priority: 2,
+        topics: [
+          "Princípios Tributários, Impostos e Crédito Tributário",
+          "Títulos de Crédito, Sociedades e Recuperação Judicial",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "exame-cfc",
+    name: "Exame de Suficiência Contábil (CFC)",
+    category: "Exames de Suficiência & Classe",
+    description:
+      "Ciclo direcionado à aprovação no Exame de Suficiência do Conselho Federal de Contabilidade.",
+    referenceBancas: ["FGV", "Consulplan"],
+    lastEditalSummary: "Exame CFC 2024/2025",
+    subjects: [
+      {
+        name: "Contabilidade Geral e Avançada",
+        weight: 3.0,
+        estimatedHours: 70,
+        priority: 1,
+        topics: [
+          "CPCs, Balanço Patrimonial, DRE, DFC, DVA e DMPL",
+          "Lançamentos Contábeis, Estoques, Imobilizado e Intangível",
+        ],
+      },
+      {
+        name: "Contabilidade de Custos e Gerencial",
+        weight: 2.0,
+        estimatedHours: 45,
+        priority: 1,
+        topics: [
+          "Custeio por Absorção, Variável e ABC",
+          "Ponto de Equilíbrio, Margem de Contribuição e Análise",
+        ],
+      },
+      {
+        name: "Contabilidade Aplicada ao Setor Público (CASP)",
+        weight: 1.5,
+        estimatedHours: 35,
+        priority: 2,
+        topics: [
+          "MCASP, PCASP e Receita/Despesa Orçamentária",
+          "Demonstrações Contábeis Públicas",
+        ],
+      },
+      {
+        name: "Auditoria, Perícia e Ética Profissional",
+        weight: 1.5,
+        estimatedHours: 35,
+        priority: 2,
+        topics: [
+          "NBC TA, Pareceres de Auditoria e Laudo Pericial",
+          "Código de Ética do Contador (NBC PG 01)",
+        ],
+      },
+      {
+        name: "Legislação Tributária, Societária e Matemática Financeira",
+        weight: 1.5,
+        estimatedHours: 35,
+        priority: 2,
+        topics: [
+          "Tributos sobre o Lucro e Faturamento (IRPJ, CSLL, PIS/COFINS)",
+          "Juros Compostos, Valor Presente e Taxas",
+        ],
+      },
+    ],
+  },
 ];
+
+export function mergeCareersSubjects(
+  careers: { name: string; subjects: { name: string; weight: number; estimatedHours: number; priority: number; topics: string }[] }[]
+) {
+  const merged = new Map<
+    string,
+    {
+      name: string;
+      weight: number;
+      estimatedHours: number;
+      priority: number;
+      topics: string[];
+    }
+  >();
+
+  for (const career of careers) {
+    for (const s of career.subjects) {
+      const key = s.name.trim().toLowerCase();
+      const parsedTopics = JSON.parse(s.topics) as string[];
+      const existing = merged.get(key);
+      if (existing) {
+        existing.weight = Number(
+          Math.min(3.0, Math.max(existing.weight, s.weight) + 0.25).toFixed(2)
+        );
+        existing.estimatedHours = Math.max(existing.estimatedHours, s.estimatedHours);
+        existing.priority = Math.min(existing.priority, s.priority);
+        for (const t of parsedTopics) {
+          if (!existing.topics.includes(t)) existing.topics.push(t);
+        }
+      } else {
+        merged.set(key, {
+          name: s.name,
+          weight: s.weight,
+          estimatedHours: s.estimatedHours,
+          priority: s.priority,
+          topics: [...parsedTopics],
+        });
+      }
+    }
+  }
+
+  return Array.from(merged.values()).sort((a, b) => b.weight - a.weight);
+}
+
 
 export async function seedCareerTemplates() {
   for (const seed of CAREER_SEEDS) {

@@ -65,6 +65,7 @@ model StudyCycle {
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   title             String
   careerSlug        String?
+  careerSlugs       String?
   mode              String             @default("PRE_EDITAL")
   targetCargo       String?
   banca             String?
@@ -94,6 +95,8 @@ model CycleSubject {
   questionsTotal   Int        @default(0)
   questionsCorrect Int        @default(0)
   isFromEdital     Boolean    @default(false)
+  proficiencyLevel Int        @default(3)
+  customPriority   Int        @default(0)
   priorityScore    Float      @default(1.0)
 }
 

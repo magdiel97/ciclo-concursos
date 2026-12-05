@@ -10,7 +10,6 @@ const advanceSchema = z.object({
   questionsRight: z.number().int().min(0).max(500).default(0),
   notes: z.string().max(500).optional(),
   markTopicIndex: z.number().int().min(0).optional(),
-  activateOnly: z.boolean().optional(),
 });
 
 export async function POST(
@@ -25,7 +24,9 @@ export async function POST(
   const { id } = await context.params;
   const cycle = await prisma.studyCycle.findFirst({
     where: { id, userId: user.id },
-    include: { subjects: { orderBy: { orderIndex: "asc" } } },
+    include: {
+      subjects: { orderBy: [{ priorityScore: "desc" }, { orderIndex: "asc" }] },
+    },
   });
 
   if (!cycle) {
@@ -38,6 +39,7 @@ export async function POST(
   try {
     const body = await req.json();
 
+    // Switch active cycle
     if (body?.activateOnly) {
       await prisma.studyCycle.updateMany({
         where: { userId: user.id, isActive: true },
@@ -47,9 +49,88 @@ export async function POST(
         where: { id: cycle.id },
         data: { isActive: true },
         include: {
-          subjects: { orderBy: { orderIndex: "asc" } },
+          subjects: {
+            orderBy: [{ priorityScore: "desc" }, { orderIndex: "asc" }],
+          },
           revisions: { orderBy: { scheduledDate: "asc" } },
-          studyLogs: { orderBy: { studiedAt: "desc" }, take: 15 },
+          studyLogs: { orderBy: { studiedAt: "desc" }, take: 20 },
+        },
+      });
+      return NextResponse.json({ cycle: updated });
+    }
+
+    // Change today's subject ("alterar a matéria do dia")
+    if (body?.jumpToSubjectId) {
+      const targetIdx = cycle.subjects.findIndex(
+        (s) => s.id === body.jumpToSubjectId
+      );
+      if (targetIdx === -1) {
+        return NextResponse.json(
+          { error: "Matéria não encontrada no ciclo." },
+          { status: 404 }
+        );
+      }
+      const updated = await prisma.studyCycle.update({
+        where: { id: cycle.id },
+        data: { currentStepIndex: targetIdx },
+        include: {
+          subjects: {
+            orderBy: [{ priorityScore: "desc" }, { orderIndex: "asc" }],
+          },
+          revisions: { orderBy: { scheduledDate: "asc" } },
+          studyLogs: { orderBy: { studiedAt: "desc" }, take: 20 },
+        },
+      });
+      return NextResponse.json({ cycle: updated });
+    }
+
+    // Update subject priority or proficiency (prioritize / reduce weight)
+    if (body?.updatePriority) {
+      const { subjectId, customPriority, proficiencyLevel } =
+        body.updatePriority as {
+          subjectId: string;
+          customPriority?: number;
+          proficiencyLevel?: number;
+        };
+      const subj = cycle.subjects.find((s) => s.id === subjectId);
+      if (!subj) {
+        return NextResponse.json(
+          { error: "Matéria não encontrada." },
+          { status: 404 }
+        );
+      }
+      const nextCust =
+        typeof customPriority === "number"
+          ? Math.max(-1, Math.min(1, customPriority))
+          : subj.customPriority;
+      const nextProf =
+        typeof proficiencyLevel === "number"
+          ? Math.max(1, Math.min(5, proficiencyLevel))
+          : subj.proficiencyLevel;
+
+      const profFactor = 1 + (3 - nextProf) * 0.15;
+      const custFactor = nextCust === 1 ? 1.35 : nextCust === -1 ? 0.7 : 1.0;
+      const newPriority = Number(
+        (subj.weight * profFactor * custFactor).toFixed(2)
+      );
+
+      await prisma.cycleSubject.update({
+        where: { id: subj.id },
+        data: {
+          customPriority: nextCust,
+          proficiencyLevel: nextProf,
+          priorityScore: newPriority,
+        },
+      });
+
+      const updated = await prisma.studyCycle.findUnique({
+        where: { id: cycle.id },
+        include: {
+          subjects: {
+            orderBy: [{ priorityScore: "desc" }, { orderIndex: "asc" }],
+          },
+          revisions: { orderBy: { scheduledDate: "asc" } },
+          studyLogs: { orderBy: { studiedAt: "desc" }, take: 20 },
         },
       });
       return NextResponse.json({ cycle: updated });
@@ -82,8 +163,7 @@ export async function POST(
 
     const safeRight = Math.min(questionsRight, questionsDone);
 
-    // Update topic studied flag if requested
-    let topicsArray = JSON.parse(subject.topics) as {
+    const topicsArray = JSON.parse(subject.topics) as {
       title: string;
       studied: boolean;
     }[];
@@ -99,9 +179,15 @@ export async function POST(
 
     const newTotalQ = subject.questionsTotal + questionsDone;
     const newCorrectQ = subject.questionsCorrect + safeRight;
-    const accuracy = newTotalQ > 0 ? newCorrectQ / newTotalQ : 1;
+    const accuracy = newTotalQ > 0 ? newCorrectQ / newTotalQ : 0.75;
+    const custFactor =
+      subject.customPriority === 1
+        ? 1.35
+        : subject.customPriority === -1
+        ? 0.7
+        : 1.0;
     const newPriority = Number(
-      (subject.weight * (accuracy < 0.7 ? 1.4 : 1.0)).toFixed(2)
+      (subject.weight * (accuracy < 0.7 ? 1.4 : 1.0) * custFactor).toFixed(2)
     );
 
     await prisma.cycleSubject.update({
@@ -142,9 +228,11 @@ export async function POST(
         ),
       },
       include: {
-        subjects: { orderBy: { orderIndex: "asc" } },
+        subjects: {
+          orderBy: [{ priorityScore: "desc" }, { orderIndex: "asc" }],
+        },
         revisions: { orderBy: { scheduledDate: "asc" } },
-        studyLogs: { orderBy: { studiedAt: "desc" }, take: 15 },
+        studyLogs: { orderBy: { studiedAt: "desc" }, take: 20 },
       },
     });
 
