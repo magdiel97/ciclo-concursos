@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String             @id @default(cuid())
+  name                String
+  email               String             @unique
+  passwordHash        String
+  role                String             @default("USER")
+  dailyStudyHours     Float              @default(3.0)
+  weeklyDays          Int                @default(6)
+  failedLoginAttempts Int                @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  studyCycles         StudyCycle[]
+  questionNotebooks   QuestionNotebook[]
+  studyLogs           StudyLog[]
+  securityLogs        SecurityLog[]
+}
+
+model SecurityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     String
+  ipAddress String?
+  userAgent String?
+  details   String?
+  createdAt DateTime @default(now())
+}
+
+model CareerTemplate {
+  id                String                  @id @default(cuid())
+  slug              String                  @unique
+  name              String
+  category          String
+  description       String
+  referenceBancas   String
+  lastEditalSummary String
+  lastSyncedAt      DateTime                @default(now())
+  subjects          CareerSubjectTemplate[]
+}
+
+model CareerSubjectTemplate {
+  id             String         @id @default(cuid())
+  careerId       String
+  career         CareerTemplate @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  name           String
+  weight         Float          @default(1.0)
+  estimatedHours Int            @default(40)
+  topics         String
+  priority       Int            @default(1)
+}
+
+model StudyCycle {
+  id                String             @id @default(cuid())
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title             String
+  careerSlug        String?
+  mode              String             @default("PRE_EDITAL")
+  targetCargo       String?
+  banca             String?
+  examDate          DateTime?
+  editalFileName    String?
+  editalRawExcerpt  String?
+  isActive          Boolean            @default(true)
+  currentStepIndex  Int                @default(0)
+  totalHoursStudied Float              @default(0)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  subjects          CycleSubject[]
+  revisions         RevisionSchedule[]
+  studyLogs         StudyLog[]
+}
+
+model CycleSubject {
+  id               String     @id @default(cuid())
+  cycleId          String
+  cycle            StudyCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  name             String
+  weight           Float      @default(1.0)
+  blockMinutes     Int        @default(60)
+  orderIndex       Int        @default(0)
+  topics           String     @default("[]")
+  completedBlocks  Int        @default(0)
+  questionsTotal   Int        @default(0)
+  questionsCorrect Int        @default(0)
+  isFromEdital     Boolean    @default(false)
+  priorityScore    Float      @default(1.0)
+}
+
+model StudyLog {
+  id             String     @id @default(cuid())
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cycleId        String
+  cycle          StudyCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  subjectId      String?
+  subjectName    String
+  minutesStudied Int
+  questionsDone  Int        @default(0)
+  questionsRight Int        @default(0)
+  notes          String?
+  studiedAt      DateTime   @default(now())
+}
+
+model QuestionNotebook {
+  id              String             @id @default(cuid())
+  userId          String
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  sourcePlatform  String
+  banca           String?
+  isResolved      Boolean            @default(true)
+  totalQuestions  Int                @default(0)
+  correctCount    Int                @default(0)
+  wrongCount      Int                @default(0)
+  unansweredCount Int                @default(0)
+  importedAt      DateTime           @default(now())
+  questions       ImportedQuestion[]
+}
+
+model ImportedQuestion {
+  id            String           @id @default(cuid())
+  notebookId    String
+  notebook      QuestionNotebook @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  externalCode  String?
+  subjectName   String
+  topicName     String?
+  banca         String?
+  year          Int?
+  statement     String
+  optionsJson   String?
+  correctAnswer String?
+  userAnswer    String?
+  status        String           @default("UNANSWERED")
+}
+
+model RevisionSchedule {
+  id               String     @id @default(cuid())
+  cycleId          String
+  cycle            StudyCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  subjectName      String
+  topicName        String
+  scheduledDate    DateTime
+  revisionType     String
+  bancaProfile     String
+  questionsPayload String     @default("[]")
+  status           String     @default("PENDING")
+  scorePercent     Float?
+  completedAt      DateTime?
+}
